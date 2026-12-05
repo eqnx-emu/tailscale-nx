@@ -15,7 +15,7 @@ else
   SW := docker run --rm -v "$(CURDIR)":/src -v tsnx-cargo-registry:/opt/cargo/registry -e CARGO_TARGET_DIR=/src/target/switch -w /src $(DOCKER_IMAGE)
 endif
 
-.PHONY: drop-test publish release overlay mitm-test nxlink-mitm-test speedtest nxlink-speedtest all host-test host-c e2e sysmodule libstratosphere docker-image rust-switch nro nxlink clean
+.PHONY: embed-lib drop-test publish release overlay mitm-test nxlink-mitm-test speedtest nxlink-speedtest all host-test host-c e2e sysmodule libstratosphere docker-image rust-switch nro nxlink clean
 
 all: host-test nro
 
@@ -54,6 +54,11 @@ rust-switch:
 
 nro: rust-switch
 	$(SW) make -C switch/app TSNX_BUILD_UNIX=$(BUILD_UNIX)
+
+# The engine as one static library, with headers, for a homebrew app to link
+# (dist/tailscale-nx-embed-<version>.tar.gz; see tools/build-embed.sh).
+embed-lib: rust-switch
+	$(SW) env TSNX_BUILD_UNIX=$(BUILD_UNIX) tools/build-embed.sh
 
 # Send the NRO to hbmenu's netloader (press Y on the console first) and stream
 # its stdout back. NXLINK_HOST is the console's IP; broadcast discovery does not

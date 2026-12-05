@@ -43,6 +43,8 @@ done
     echo save
     echo end
 } | "$bin/aarch64-none-elf-ar" -M
+# ar -M stamps the members with the time; -D rewrites them as zero.
+"$bin/aarch64-none-elf-objcopy" -D "$pkg/lib/libtsnx_embed.a"
 
 cp crates/tsnx-ffi/include/tsnx.h native/driver/*.h native/runtime/runtime.hpp native/vsock/vsock.hpp "$pkg/include/"
 cp LICENSE "$pkg/LICENSE-GPL-2.0"

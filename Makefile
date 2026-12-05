@@ -58,7 +58,7 @@ nro: rust-switch
 # The engine as one static library, with headers, for a homebrew app to link
 # (dist/tailscale-nx-embed-<version>.tar.gz; see tools/build-embed.sh).
 embed-lib: rust-switch
-	$(SW) env TSNX_BUILD_UNIX=$(BUILD_UNIX) tools/build-embed.sh
+	$(SW) tools/build-embed.sh
 
 # Send the NRO to hbmenu's netloader (press Y on the console first) and stream
 # its stdout back. NXLINK_HOST is the console's IP; broadcast discovery does not

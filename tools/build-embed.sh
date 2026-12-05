@@ -4,11 +4,14 @@
 # lib/libtsnx_embed.a (the Rust core, native/driver, native/runtime and
 # native/vsock for the Switch), their headers and the licences.
 # Runs in the tsnx-build image after `make rust-switch` (see `make embed-lib`).
+# The same commit gives the same package: the clock floor and the file times
+# are the commit's time, so the app can pin its SHA-256.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 : "${DEVKITPRO:=/opt/devkitpro}"
-: "${TSNX_BUILD_UNIX:?set TSNX_BUILD_UNIX}"
+git() { command git -c safe.directory="$PWD" "$@"; }
+TSNX_BUILD_UNIX=$(git log -1 --format=%ct)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 name=tailscale-nx-embed-$version
 out=target/embed
@@ -55,7 +58,7 @@ The tailscale-nx engine as one static library for a Switch homebrew app.
 
 The app provides \`tsnx_platform_random\` and \`tsnx_platform_panic\`, links
 with libnx, and starts the engine with \`tsnx::Runtime::Adopt\` (compile with
-\`TSNX_NO_STDIO\` defined: \`Runtime::Start\` is not in the library). Built from $(git rev-parse --short HEAD 2>/dev/null || echo unknown) of
+\`TSNX_NO_STDIO\` defined: \`Runtime::Start\` is not in the library). Built from $(git rev-parse --short HEAD) of
 https://github.com/eqnx-emu/tailscale-nx, a fork of
 https://github.com/UnderwaterOverground/tailscale-nx. See THIRD_PARTY_NOTICES.md.
 EOF

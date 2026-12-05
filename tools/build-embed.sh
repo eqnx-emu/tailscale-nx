@@ -15,7 +15,8 @@ TSNX_BUILD_UNIX=$(git log -1 --format=%ct)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 name=tailscale-nx-embed-$version
 out=target/embed
-pkg=$out/$name
+# Staged off the source mount, which can give every file an exec bit.
+pkg=$(mktemp -d)/$name
 rust_lib=target/switch/aarch64-nintendo-switch-freestanding/release/libtsnx_ffi.a
 bin=$DEVKITPRO/devkitA64/bin
 
@@ -63,7 +64,8 @@ https://github.com/eqnx-emu/tailscale-nx, a fork of
 https://github.com/UnderwaterOverground/tailscale-nx. See THIRD_PARTY_NOTICES.md.
 EOF
 
-tar -C "$out" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$TSNX_BUILD_UNIX" -cf - "$name" | gzip -n > "dist/$name.tar.gz"
+find "$pkg" -type f -exec chmod 644 {} +
+tar -C "$(dirname "$pkg")" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$TSNX_BUILD_UNIX" -cf - "$name" | gzip -n > "dist/$name.tar.gz"
 (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
 echo "built dist/$name.tar.gz"
 cat "dist/$name.tar.gz.sha256"
